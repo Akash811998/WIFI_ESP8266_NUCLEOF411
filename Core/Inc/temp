@@ -1,0 +1,46 @@
+/* Initialize RX FIFO */
+void RX_fifo_initialise(void)
+{
+	rx_put_itr=0;
+	rx_get_itr=0;
+}
+
+/* Put data into RX FIFO*/
+uint8_t RX_put_fifo(rx_dataType data)
+{
+	//Check if FIFO is full
+	if((rx_put_itr - rx_get_itr) & ~(RX_FIFO_SIZE - 1 ))
+	{
+		//FIFO is full
+		return RX_FAIL;
+	}
+	//Put data into the FIFO
+	RX_FIFO[rx_put_itr & (RX_FIFO_SIZE - 1)] = data;
+	
+	//increment pointer
+	rx_put_itr++;
+	return  RX_SUCCESS;
+}
+
+/* Get  data from RX FIFO*/
+uint8_t rx_get_fifo(rx_dataType *data)
+{
+	//Check if FIFO is empty
+	if(rx_put_itr == rx_get_itr)
+	{
+		//FIFO EMPTY
+		return RX_FAIL;
+	}
+	//Get the data
+	*pdata = RX_FIFO[rx_get_itr & (RX_FIFO_SIZE - 1)];
+
+	//Increment the itr
+	rx_get_itr++;
+	
+	return RX_SUCCESS;
+}
+
+uint32_t rx_fifo_size(void)
+{
+	return (uint32_t)(rx_put_itr-rx_get_itr);
+}

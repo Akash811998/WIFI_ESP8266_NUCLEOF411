@@ -1,0 +1,8 @@
+../Core/Src/fifo.c:31:6:tx_fifo_initialise	1
+../Core/Src/fifo.c:38:9:tx_put_fifo	2
+../Core/Src/fifo.c:55:9:tx_get_fifo	2
+../Core/Src/fifo.c:72:10:tx_fifo_size	1
+../Core/Src/fifo.c:79:6:rx_fifo_initialise	1
+../Core/Src/fifo.c:86:9:rx_put_fifo	2
+../Core/Src/fifo.c:103:9:rx_get_fifo	2
+../Core/Src/fifo.c:120:10:rx_fifo_size	1
