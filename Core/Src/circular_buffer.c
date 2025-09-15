@@ -5,6 +5,7 @@
  *      Author: virendra
  */
 
+#include "string.h"
 #include "circular_buffer.h"
 
 #define CR1_RXNEIE (1<<5)
@@ -12,9 +13,11 @@
 portType debug_port=0;
 portType esp82xx_port =1;
 
+//Buffers for ESP8266 UART
 cir_buf rx_buffer1= {{INIT_VAL},INIT_VAL,INIT_VAL};
 cir_buf tx_buffer1= {{INIT_VAL},INIT_VAL,INIT_VAL};
 
+//Buffers for debug UART
 cir_buf rx_buffer2= {{INIT_VAL},INIT_VAL,INIT_VAL};
 cir_buf tx_buffer2= {{INIT_VAL},INIT_VAL,INIT_VAL};
 
@@ -24,7 +27,7 @@ cir_buf *_tx_buffer2;
 cir_buf *_rx_buffer2;
 
 
-void circular_buffer(void)
+void circular_buffer_init(void)
 {
 	//Initial buffers
 	_rx_buffer1 = &rx_buffer1;
@@ -79,3 +82,86 @@ uint8_t find_str(char *str2, char *str1)
 	}
 }
 
+void buffer_clear(portType uart)
+{
+	if(uart == esp82xx_port)
+	{
+		memset(_rx_buffer1->buffer, '\0', UART_BUFFER_SIZE);
+		_rx_buffer1->head =0;
+	}
+	if(uart == debug_port)
+	{
+		memset(_rx_buffer2->buffer, '\0', UART_BUFFER_SIZE);
+		_rx_buffer2->head =0;
+	}
+
+}
+
+int32_t buffer_peek(portType uart)
+{
+	if(uart == esp82xx_port)
+	{
+		if(_rx_buffer1->head == _rx_buffer1->tail)
+		{
+			return -1;
+		}
+		else
+		{
+			return _rx_buffer1->buffer[_rx_buffer1->tail];
+		}
+	}
+	else if(uart == debug_port)
+	{
+		if(_rx_buffer2->head == _rx_buffer2->tail)
+		{
+			return -1;
+		}
+		else
+		{
+			return _rx_buffer2->buffer[_rx_buffer2->tail];
+		}
+	}
+	else
+	{
+		return -1;
+	}
+}
+
+int32_t buffer_read(portType uart)
+{
+	if(uart == esp82xx_port)
+	{
+		if(_rx_buffer1->head == _rx_buffer1->tail)
+		{
+			return -1;
+		}
+		else
+		{
+			unsigned char c= _rx_buffer1->buffer[_rx_buffer1->tail];
+			_rx_buffer1->tail= (uint32_t)(_rx_buffer1->tail+1) % UART_BUFFER_SIZE;
+
+			return c;
+		}
+	}
+	else if(uart == debug_port)
+	{
+		if(_rx_buffer2->head == _rx_buffer2->tail)
+		{
+			return -1;
+		}
+		else
+		{
+			unsigned char c= _rx_buffer2->buffer[_rx_buffer2->tail];
+			_rx_buffer2->tail= (uint32_t)(_rx_buffer2->tail+1) % UART_BUFFER_SIZE;
+
+			return c;
+		}
+	}
+	else
+	{
+		return -1;
+	}
+}
+
+
+void buffer_write(portType uart)

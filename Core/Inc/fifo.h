@@ -24,4 +24,5 @@ uint8_t rx_get_fifo(tx_dataType*);
 uint32_t rx_fifo_size(void);
 
 
+
 #endif /* INC_FIFO_H_ */
